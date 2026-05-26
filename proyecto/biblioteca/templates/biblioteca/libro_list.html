@@ -1,0 +1,57 @@
+{% extends 'biblioteca/base.html' %}
+
+{% block contenido %}    <nav class="navbar">
+<!--        <a href="{% url 'home' %}" class="navbar-brand">📚 Control Biblioteca</a>
+        <div class="navbar-menu">
+            <a href="{% url 'home' %}" class="active">Inicio</a>
+            <a href="{% url 'autor-list' %}">Autores</a>
+            <a href="{% url 'libro-list' %}">Libros</a>
+            <a href="{% url 'admin:index' %}" target="_blank">Usuarios (Admin)</a>
+        </div>
+    </nav>    
+-->
+
+    <h1>Listado Completo de Libros</h1>
+    
+    <a href="{% url 'libro-create' %}" class="btn-crear">+ Añadir Nuevo Libro</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Autor</th>
+                <th>Fecha de Publicación</th>
+                <th>ISBN</th>
+                <th>Páginas</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for libro in libros %}
+            <tr>
+                <td><strong>{{ libro.titulo }}</strong></td>
+                <td>
+                    <a href="{% url 'autor-detail' libro.autor.pk %}" style="color: #2c3e50; text-decoration: none;">
+                        {{ libro.autor.apellido }}, {{ libro.autor.nombre }}
+                    </a>
+                </td>
+                <td>{{ libro.fecha_publicacion|date:"m/d/Y" }}</td>
+                <td><code>{{ libro.isbn }}</code></td>
+                <td>{{ libro.paginas|default:"-" }}</td>
+                <td class="acciones-links">
+                    <a href="{% url 'libro-detail' libro.pk %}">Ver</a> |
+                    <a href="{% url 'libro-update' libro.pk %}">Editar</a> |
+                    <a href="{% url 'libro-delete' libro.pk %}" class="delete-link">Eliminar</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: #7f8c8d; padding: 20px;">
+                    No hay libros registrados en la biblioteca actualmente.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+{% endblock %}

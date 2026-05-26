@@ -1,0 +1,71 @@
+{% extends 'biblioteca/base.html' %}
+
+{% block contenido %}
+<style>
+    /* Estilos exclusivos para la pantalla de confirmación de borrado */
+    h1 { 
+        color: #c0392b; 
+        border-bottom: 2px solid #e74c3c; 
+        padding-bottom: 8px; 
+        margin-top: 0;
+    }
+    .advertencia-box { 
+        background-color: #fdf2f2; 
+        border-left: 5px solid #e74c3c; 
+        padding: 15px; 
+        margin-top: 20px; 
+        margin-bottom: 25px;
+        border-radius: 4px; 
+    }
+    .advertencia-box p {
+        margin: 5px 0;
+        color: #c0392b;
+    }
+    .btn-danger {
+        background-color: #e74c3c;
+    }
+    .btn-danger:hover {
+        background-color: #c0392b;
+    }
+</style>
+
+<div class="container">
+    <h1>¿Estás seguro de que deseas eliminar este libro?</h1>
+
+    <div class="advertencia-box">
+        <p><strong>¡Atención!</strong> Esta acción es permanente y eliminará el registro de la biblioteca de manera definitiva.</p>
+        <p>A diferencia de la eliminación de un autor, borrar este libro <strong>no afectará</strong> al perfil del autor ni a otros libros de la base de datos.</p>
+    </div>
+
+    <table>
+        <tbody>
+            <tr>
+                <th style="width: 25%;">Título del Libro</th>
+                <td><strong>{{ libro.titulo }}</strong></td>
+            </tr>
+            <tr>
+                <th>Autor</th>
+                <td>{{ libro.autor.apellido }}, {{ libro.autor.nombre }}</td>
+            </tr>
+            <tr>
+                <th>ISBN</th>
+                <td><code>{{ libro.isbn }}</code></td>
+            </tr>
+            <tr>
+                <th>Fecha de Publicación</th>
+                <td>{{ libro.fecha_publicacion|date:"m/d/Y" }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="acciones" style="margin-top: 25px;">
+            {# Redirección segura de cancelación hacia la ficha de detalle #}
+            <a href="{% url 'libro-detail' libro.pk %}" class="btn-crear" style="background-color: #95a5a6;">No, Cancelar</a>
+            <button type="submit" class="btn-crear btn-danger">Sí, Eliminar Definitivamente</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

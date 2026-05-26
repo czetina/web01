@@ -1,0 +1,48 @@
+{% extends 'biblioteca/base.html' %}
+
+{% block contenido %}
+    <div class="container">
+        <h1>Ficha Técnica del Libro</h1>
+
+        <div style="margin-bottom: 25px; display: flex; gap: 10px;">
+            <a href="{% url 'libro-list' %}" class="btn-crear btn-secondary-outline">← Volver al Catálogo</a>
+            <a href="{% url 'libro-update' libro.pk %}" class="btn-crear" style="background-color: #3498db;">Editar Datos</a>
+            <a href="{% url 'libro-delete' libro.pk %}" class="btn-crear btn-danger-outline">Eliminar Libro</a>
+        </div>
+
+        <table>
+            <tbody>
+                <tr>
+                    <th style="width: 25%;">Título Original</th>
+                    <td><strong>{{ libro.titulo }}</strong></td>
+                </tr>
+                <tr>
+                    <th>Autor / Escritor</th>
+                    <td>
+                        <a href="{% url 'autor-detail' libro.autor.pk %}" style="color: #3498db; text-decoration: none; font-weight: bold;">
+                            {{ libro.autor.apellido }}, {{ libro.autor.nombre }}
+                        </a>
+                    </td>
+                </tr>
+                <tr>
+                    <th>Código ISBN</th>
+                    <td><code>{{ libro.isbn }}</code></td>
+                </tr>
+                <tr>
+                    <th>Fecha de Publicación</th>
+                    <td>{{ libro.fecha_publicacion|date:"m/d/Y" }}</td>
+                </tr>
+                <tr>
+                    <th>Extensión</th>
+                    <td>{{ libro.paginas|default:"No especificado" }} página(s)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="resumen-box">
+            <h3>Sinopsis / Resumen Técnico</h3>
+            <p class="resumen-texto">{{ libro.resumen|default:"Este libro no cuenta con un resumen descriptivo todavía." }}</p>
+        </div>
+    </div>
+
+{% endblock %}

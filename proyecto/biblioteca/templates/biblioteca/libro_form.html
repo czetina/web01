@@ -1,0 +1,237 @@
+{% extends 'biblioteca/base.html' %}
+
+{% block contenido %}
+<style>
+    /* Estilos exclusivos para la alineación del formulario y la ventana emergente (Modal) */
+    .form-table {
+        margin-bottom: 25px;
+    }
+    .select-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .select-container select {
+        flex-grow: 1;
+    }
+    .btn-mini { 
+        padding: 8px 12px; 
+        background-color: #3498db; 
+        color: white;
+        font-size: 13px; 
+        font-weight: bold; 
+        white-space: nowrap;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    .btn-mini:hover { 
+        background-color: #2980b9; 
+    }
+    
+    /* Controles de formulario estilizados para heredar de estilos.css */
+    table input[type="text"], 
+    table input[type="date"], 
+    table input[type="number"], 
+    table select, 
+    table textarea {
+        width: 100%;
+        padding: 10px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+        background-color: #fff;
+    }
+    table textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    /* --- ESTILOS DE LA VENTANA MODAL (EMERGENTE) --- */
+    .modal-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        display: none; 
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+    .modal-content {
+        background-color: white;
+        padding: 25px;
+        border-radius: 8px;
+        width: 450px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .modal-content h3 { 
+        margin-top: 0; 
+        color: #2c3e50; 
+        border-bottom: 2px solid #2ecc71; 
+        padding-bottom: 5px; 
+    }
+    .modal-form-group { 
+        margin-bottom: 12px; 
+    }
+    .modal-form-group label { 
+        display: block; 
+        font-weight: bold; 
+        font-size: 13px; 
+        margin-bottom: 4px; 
+        color: #2c3e50;
+    }
+    .modal-form-group input, 
+    .modal-form-group select {
+        width: 100%;
+        padding: 8px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+    .modal-acciones { 
+        text-align: right; 
+        margin-top: 15px; 
+    }
+</style>
+
+<div class="container">
+    <h1>{% if object %}Modificar Datos del Libro{% else %}Registrar Nuevo Libro{% endif %}</h1>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <table class="form-table">
+            <tbody>
+                {% for field in form %}
+                <tr>
+                    <th style="width: 25%;">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {% if field.field.required %}<span style="color: #e74c3c;">*</span>{% endif %}
+                    </th>
+                    <td>
+                        {% if field.name == 'autor' %}
+                            <div class="select-container">
+                                {{ field }}
+                                <button type="button" class="btn-mini" onclick="abrirModal()">+ Nuevo Autor</button>
+                            </div>
+                        {% else %}
+                            {{ field }}
+                        {% endif %}
+
+                        {% if field.errors %}
+                            <div style="color: #e74c3c; margin-top: 5px; font-size: 13px;">{{ field.errors }}</div>
+                        {% endif %}
+                        {% if field.help_text %}
+                            <small style="color: #7f8c8d; display: block; margin-top: 5px;">{{ field.help_text }}</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="acciones" style="display: flex; gap: 10px;">
+            <a href="{% url 'libro-list' %}" class="btn-crear" style="background-color: #95a5a6; margin-bottom: 0;">Cancelar</a>
+            <button type="submit" class="btn-crear" style="margin-bottom: 0;">
+                {% if object %}Guardar Cambios{% else %}Crear Libro{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<div id="autorModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3>Registrar Nuevo Autor</h3>
+        <div id="modalError" style="color: #e74c3c; font-size: 13px; margin-bottom: 10px; display: none; font-weight: bold;"></div>
+        
+        <div class="modal-form-group">
+            <label>Nombre *</label>
+            <input type="text" id="modalNombre">
+        </div>
+        <div class="modal-form-group">
+            <label>Apellido *</label>
+            <input type="text" id="modalApellido">
+        </div>
+        <div class="modal-form-group">
+            <label>Nacionalidad</label>
+            <input type="text" id="modalNacionalidad">
+        </div>
+        <div class="modal-form-group">
+            <label>Fecha de Nacimiento</label>
+            <input type="date" id="modalFechaNac">
+        </div>
+
+        <div class="modal-acciones">
+            <button type="button" class="btn-crear" style="background-color: #95a5a6; padding: 8px 12px; margin-bottom: 0;" onclick="cerrarModal()">Cancelar</button>
+            <button type="button" class="btn-crear" style="padding: 8px 12px; margin-bottom: 0;" onclick="guardarAutorAjax()">Guardar Autor</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('autorModal');
+    const selectAutor = document.querySelector('select[name="autor"]');
+
+    function abrirModal() {
+        modal.style.display = 'flex';
+        document.getElementById('modalError').style.display = 'none';
+    }
+
+    function cerrarModal() {
+        modal.style.display = 'none';
+        document.getElementById('modalNombre').value = '';
+        document.getElementById('modalApellido').value = '';
+        document.getElementById('modalNacionalidad').value = '';
+        document.getElementById('modalFechaNac').value = '';
+    }
+
+    function guardarAutorAjax() {
+        const nombre = document.getElementById('modalNombre').value.trim();
+        const apellido = document.getElementById('modalApellido').value.trim();
+        const nacionalidad = document.getElementById('modalNacionalidad').value;
+        const fecha_nacimiento = document.getElementById('modalFechaNac').value;
+        const errorDiv = document.getElementById('modalError');
+
+        if (!nombre || !apellido) {
+            errorDiv.innerText = "El nombre y el apellido son obligatorios.";
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        fetch("{% url 'autor-create-ajax' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrftoken
+            },
+            body: JSON.stringify({
+                nombre: nombre,
+                apellido: apellido,
+                nacionalidad: nacionalidad,
+                fecha_nacimiento: fecha_nacimiento
+            })
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Error al procesar la solicitud.');
+            return response.json();
+        })
+        .then(data => {
+            const nuevaOpcion = document.createElement('option');
+            nuevaOpcion.value = data.id;
+            nuevaOpcion.text = data.text;
+            nuevaOpcion.selected = true; 
+
+            selectAutor.add(nuevaOpcion);
+            cerrarModal();
+        })
+        .catch(error => {
+            errorDiv.innerText = "Ocurrió un error al guardar el autor.";
+            errorDiv.style.display = 'block';
+        });
+    }
+</script>
+{% endblock %}

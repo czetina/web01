@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Biblioteca - Inicio</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            padding: 0;
+            line-height: 1.6; 
+            background-color: #f5f6fa;
+        }
+        /* --- ESTILOS DEL MENÚ SUPERIOR --- */
+        .navbar {
+            background-color: #2c3e50;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .navbar-menu {
+            display: flex;
+            gap: 20px;
+        }
+        .navbar-menu a {
+            color: #bdc3c7;
+            text-decoration: none;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+        .navbar-menu a:hover {
+            color: white;
+        }
+        .navbar-menu a.active {
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        /* --- CONTENIDO PRINCIPAL --- */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .welcome-box {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border-top: 4px solid #3498db;
+        }
+        .welcome-box h1 {
+            color: #2c3e50;
+            margin-top: 0;
+        }
+        
+        /* --- TARJETAS DEL MENÚ PRINCIPAL --- */
+        .grid-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-decoration: none;
+            color: #333;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #ddd;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        .card h3 {
+            margin-top: 0;
+            font-size: 18px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eee;
+        }
+        /* Colores temáticos por tarjeta */
+        .card-autores h3 { color: #3498db; border-color: #3498db; }
+        .card-libros h3 { color: #2ecc71; border-color: #2ecc71; }
+        .card-usuarios h3 { color: #9b59b6; border-color: #9b59b6; }
+        
+        .card p {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="navbar-brand">📚 Control Biblioteca</a>
+        <div class="navbar-menu">
+            <a href="{% url 'home' %}" class="active">Inicio</a>
+            <a href="{% url 'autor-list' %}">Autores</a>
+            <a href="{% url 'libro-list' %}">Libros</a>
+            <a href="{% url 'admin:index' %}" target="_blank">Usuarios (Admin)</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-box">
+            <h1>¡Bienvenido al Sistema de Gestión de Biblioteca!</h1>
+            <p>Utiliza el menú superior o los accesos directos de abajo para administrar los registros de la plataforma.</p>
+        </div>
+
+        <div class="grid-menu">
+            <a href="{% url 'autor-list' %}" class="card card-autores">
+                <h3>Gestión de Autores</h3>
+                <p>Registra nuevos escritores, modifica sus datos personales, consulta sus nacionalidades y visualiza el catálogo de libros publicados en cascada.</p>
+            </a>
+
+            <a href="{% url 'libro-list' %}" class="card card-libros">
+                <h3>Catálogo de Libros</h3>
+                <p>Administra los volúmenes disponibles, controla los códigos ISBN, asigna fechas de publicación con calendario e ingresa resúmenes técnicos.</p>
+            </a>
+
+
+            <a href="{% url 'admin:index' %}" target="_blank" class="card card-usuarios">
+                <h3>Control de Usuarios</h3>
+                <p>Accede de forma directa al panel de administración centralizado de Django para gestionar contraseñas, añadir bibliotecarios y auditar permisos.</p>
+            </a>
+
+
+        </div>
+    </div>
+
+</body>
+</html>

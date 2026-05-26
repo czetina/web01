@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Eliminar Usuario - {{ object.username }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; line-height: 1.6; }
+        h1 { color: #c0392b; border-bottom: 2px solid #e74c3c; padding-bottom: 8px; }
+        .btn { display: inline-block; padding: 10px 15px; background-color: #e74c3c; color: white; text-decoration: none; border-radius: 4px; border: none; font-size: 14px; cursor: pointer; }
+        .btn-secondary { background-color: #95a5a6; margin-right: 10px; }
+        .acciones { margin-top: 25px; }
+        .advertencia-box { background-color: #fdf2f2; border-left: 5px solid #e74c3c; padding: 15px; margin-top: 20px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <h1>¿Confirmar eliminación de usuario?</h1>
+
+    <div class="advertencia-box">
+        <p>Estás a punto de eliminar al usuario: <strong>{{ object.username }}</strong> ({{ object.get_full_name|default:"Sin nombre asignado" }}).</p>
+        <p>Esta acción revocará de inmediato todos sus accesos al sistema. Los libros y autores creados no se verán afectados.</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="acciones">
+            <a href="{% url 'usuario-list' %}" class="btn btn-secondary">No, Cancelar</a>
+            <button type="submit" class="btn">Sí, Eliminar Definitivamente</button>
+        </div>
+    </form>
+
+</body>
+</html>
